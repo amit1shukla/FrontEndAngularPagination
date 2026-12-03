@@ -1,0 +1,108 @@
+<main class="page-shell">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION</p>
+      <h1>User management</h1>
+      <p class="subtitle">Browse, search and sort users from the server.</p>
+    </div>
+  </header>
+
+  <section class="panel" aria-label="User list">
+    <div class="toolbar">
+      <label class="search-field">
+        <span class="visually-hidden">Search users by name or email</span>
+        <input
+          type="search"
+          [ngModel]="search"
+          (ngModelChange)="onSearchChange($event)"
+          placeholder="Search name or email"
+          maxlength="100"
+          autocomplete="off"
+        />
+      </label>
+
+      <label class="page-size-field">
+        <span>Rows per page</span>
+        <select [ngModel]="pageSize" (ngModelChange)="changePageSize($event)" [disabled]="loading">
+          <option *ngFor="let size of pageSizes" [ngValue]="size">{{ size }}</option>
+        </select>
+      </label>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert" role="alert">
+      <span>{{ errorMessage }}</span>
+      <button type="button" class="secondary-button" (click)="loadUsers()">Retry</button>
+    </div>
+
+    <div class="table-wrap" [attr.aria-busy]="loading">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">
+              <button type="button" class="sort-button" (click)="changeSorting('id')">
+                ID{{ sortIndicator('id') }}
+              </button>
+            </th>
+            <th scope="col">
+              <button type="button" class="sort-button" (click)="changeSorting('name')">
+                Name{{ sortIndicator('name') }}
+              </button>
+            </th>
+            <th scope="col">
+              <button type="button" class="sort-button" (click)="changeSorting('email')">
+                Email{{ sortIndicator('email') }}
+              </button>
+            </th>
+            <th scope="col">
+              <button type="button" class="sort-button" (click)="changeSorting('createdAt')">
+                Created date{{ sortIndicator('createdAt') }}
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="loading">
+            <td colspan="4" class="state-cell">Loading users…</td>
+          </tr>
+          <tr *ngFor="let user of users; trackBy: trackByUserId">
+            <td>{{ user.id }}</td>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.createdAt | date:'medium' }}</td>
+          </tr>
+          <tr *ngIf="!loading && !errorMessage && users.length === 0">
+            <td colspan="4" class="state-cell">No users found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="pagination-footer">
+      <p class="record-count" aria-live="polite">
+        Showing {{ startRecord }}–{{ endRecord }} of {{ totalElements }} records
+      </p>
+
+      <nav class="pagination-controls" aria-label="Pagination">
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="previousPage()"
+          [disabled]="loading || currentPage === 0">
+          Previous
+        </button>
+
+        <span class="page-indicator">
+          Page {{ totalPages === 0 ? 0 : currentPage + 1 }} of {{ totalPages }}
+        </span>
+
+        <button
+          type="button"
+          class="primary-button"
+          (click)="nextPage()"
+          [disabled]="loading || totalPages === 0 || currentPage >= totalPages - 1">
+          Next
+        </button>
+      </nav>
+    </footer>
+  </section>
+</main>
